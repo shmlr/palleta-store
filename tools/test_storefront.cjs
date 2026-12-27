@@ -46,7 +46,17 @@ try{
    assert((await club.innerText()).includes('Согласие на рекламные сообщения оформляется отдельно'));
    assert.equal(await club.locator('form, input').count(),0,'no personal-data collection form');
   const contacts=page.locator('#contacts');
-  assert.equal(await contacts.locator('.contact-link').count(),3,'store socials have 3 links');
+  assert.equal(await contacts.locator('.contact-link').count(),4,'store socials have 4 links');
+   const quick=page.locator('.quick-contacts');
+   assert.equal(await quick.count(),1,'one row of quick contacts');
+   assert.deepEqual(await quick.locator('a').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('href'))),['tel:+79882040001','https://wa.me/79882040001','https://t.me/PALLETA01','https://vk.com/palleta.store','https://max.ru/u/f9LHodD0cOKYEWc4RJmLceBHb6KkAUR8mcx2h9XsGQ9ywbv4rfaQWYUG5AY']);
+   for(const link of await quick.locator('a').all()){
+     assert(await link.isVisible());assert(await link.getAttribute('aria-label'));assert(await link.getAttribute('title'));
+     const rect=await link.boundingBox();assert(rect.width>=44&&rect.height>=44,'accessible 44px quick-contact target');
+     assert(rect.x>=0&&rect.x+rect.width<=width+1,'quick-contact within viewport');
+   }
+   const quickRect=await quick.boundingBox();const headerRect=await page.locator('.header').boundingBox();
+   assert(quickRect.y>=headerRect.y+headerRect.height-1,'quick contacts do not overlap navigation header');
    assert.equal(await page.locator('#other-projects, a[href*="berbena.pro"], a[href*="79637940001"], a[href*="Local_01"]').count(),0,'no external promotion');
   assert.equal(await contacts.locator('a[href^="https://wa.me/79637940001"]').count(),0,'LP contact not mixed in store');
   assert.equal(await contacts.locator('a[href^="tel:+79637940001"]').count(),0,'LP calls never appear in store support');
