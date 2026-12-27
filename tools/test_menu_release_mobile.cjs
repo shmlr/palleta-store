@@ -18,20 +18,13 @@ assert(potato&&potato.price===49.96&&potato.price_as_of==='2026-10-20','dated cl
 assert.equal(publicCatalog.last_reference_import.as_of,'2026-10-20T19:06:43+03:00');
 assert(publicCatalog.last_reference_import.online_stock_confirmed===false,'no warehouse stock published');
 
-assert.equal((html.match(/class="lp-referral"/g)||[]).length,1,'one Local Point block');
+assert(!/berbena\.pro|local.?point|79637940001|t\.me\/Local_01/i.test(html),'no outside project referrals');
 assert(html.includes('store-return-link')&&html.includes('href="../"'));
-assert(html.includes('href="tel:+79637940001"'));
-assert(html.includes('https://wa.me/79637940001?text='));
-assert(html.includes('https://berbena.pro/prorecepty?'));
-assert(html.includes('local-point-logo.webp'));
-assert(html.includes('https://t.me/Local_01'));
-assert(html.includes('https://max.ru/u/f9LHodD0cOLOdqweo6ZD2M-8go71XGKMQN7-aZq8vsAcHJBEE3f3_rRGGqI'));
 assert(!html.includes('—'),'no em dashes in static menu HTML');
 assert(html.includes('app.js?v=attendance-'+sourceSHA.slice(0,12)),'current script must be cache-busted by the reviewed source SHA');
 assert(app.includes('weightedNeeds')===false || app.includes('meal-attendance-details'),'staged app must contain attendance controls');
 assert(app.includes('Выберите количество людей, время и ограничения.'),'grammatical plural after release');
-assert(!app.includes('id="berbena-recipes-referral"'),'no duplicate PROРЕЦЕПТЫ block in menu code');
-assert.equal((html.match(/class="cross-brand"/g)||[]).length,1,'one compact berbena referral');
+assert(!/berbena\.pro|local.?point|recipes_to_berbena|79637940001/i.test(app),'no referral links in generated recipes');
 assert(!app.includes('Выберите количество человек, время и ограничения.'),'outdated wording absent');
 assert(app.includes('data-wish='),'per-item choice visible');
 assert(app.includes('id="budget-progress"'),'budget is linked to pending basket');
@@ -40,10 +33,7 @@ assert(app.includes("WHATSAPP_NUMBER='79882040001'"));
 assert(!app.includes("WHATSAPP_NUMBER='79882040000'"));
 const worker=fs.readFileSync('menu/sw.js','utf8');
 assert(worker.includes('palleta-offline-release-'+sourceSHA.slice(0,12)));
-assert(worker.includes('assets/local-point-logo.webp'));
-const lp=fs.readFileSync('menu/assets/local-point-logo.webp');
-assert.equal(lp.toString('ascii',0,4),'RIFF');
-assert.equal(lp.toString('ascii',8,12),'WEBP');
+assert(!worker.includes('assets/local-point-logo.webp'),'offline shell excludes promotional logo');
 (async()=>{ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
 try{
  for(const width of [360,390]){
@@ -54,25 +44,13 @@ try{
   let response=await page.goto(url,{waitUntil:'networkidle',timeout:30000});
   assert(response?.ok());
   await page.getByRole('heading',{name:'Что приготовить на этой неделе?'}).waitFor();
-  assert.equal(await page.locator('.lp-referral').count(),1,'no duplicate LP CTA');
-  const logo=page.locator('.lp-referral-logo');
-  assert(await logo.evaluate(x=>x.complete&&x.naturalWidth>0),'real LP image loads');
-  assert.equal(await page.locator('.lp-referral-phone').getAttribute('href'),'tel:+79637940001');
-  assert.equal(await page.locator('.lp-contact-icons a').count(),4,'four LP contacts');
-  assert.equal(await page.locator('.lp-icon-tg').getAttribute('href'),'https://t.me/Local_01');
-  assert.equal(await page.locator('.lp-icon-max').getAttribute('href'),'https://max.ru/u/f9LHodD0cOLOdqweo6ZD2M-8go71XGKMQN7-aZq8vsAcHJBEE3f3_rRGGqI');
-  assert.equal(await page.locator('.lp-icon-call').getAttribute('href'),'tel:+79637940001');
-  assert.equal(await page.locator('.lp-referral-phone').evaluate(el=>getComputedStyle(el).textDecorationLine),'none','LP phone not underlined');
-  for(const node of await page.locator('.lp-contact-icons a').all()) assert((await node.boundingBox()).height>=44,'contact target 44px minimum');
-
-  assert((await page.locator('.lp-referral-link').getAttribute('href')).startsWith('https://wa.me/79637940001?text='));
+   assert.equal(await page.locator('.lp-referral, a.cross-brand, a[href*="berbena.pro"], a[href*="79637940001"], a[href*="Local_01"]').count(),0,'no external promotion');
   assert.equal(await page.locator('.store-return-link').getAttribute('href'),'../');
   await page.getByRole('button',{name:'Посмотреть пример меню'}).click();
   await page.getByRole('heading',{name:'Семейное меню на 3 дня'}).waitFor();
   assert.equal(await page.locator('.slot').count(),9);
   assert.equal(await page.getByText('Какие SKU стоит проверить').count(),0,'buyer UI has no internal SKU diagnostics');
-  assert.equal(await page.locator('#berbena-recipes-referral').count(),0,'duplicate promo is removed');
-  assert.equal(await page.locator('a.cross-brand').count(),1,'single footer cross-brand card visible');
+   assert.equal(await page.locator('a[href*="berbena.pro"], .lp-referral, a.cross-brand').count(),0,'no referrals in generated recipes');
   const bought=page.locator('input.shopping-check').first();
   const whatsapp=page.locator('#whatsapp');
   const beforeBought=await whatsapp.getAttribute('href');
@@ -142,7 +120,6 @@ try{
   assert(!message.includes('Куриные потроха'),'external meat must not be in Palleta order');
   const info=await page.evaluate(()=>({width:innerWidth,doc:document.documentElement.scrollWidth}));
   assert(info.doc<=width+1,'mobile horizontal overflow '+JSON.stringify(info));
-  assert(await page.locator('.lp-referral-link').isVisible());
   assert.deepEqual(errors,[]);
   console.log('PASS unified /menu/ at '+width+'px: attendance, picnic, brand, WhatsApp, no overflow');
   await context.close();
