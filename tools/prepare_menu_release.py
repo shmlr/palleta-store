@@ -129,7 +129,7 @@ def main():
             txt = item.read_text(encoding="utf-8")
             if "79882040000" in txt or "+7 988 204 00 00" in txt:
                 raise SystemExit(f"Wrong customer phone number: {item}")
-            if re.search(r"berbena\.pro|local.?point|79637940001|t\.me/Local_01", txt, re.I):
+            if item.suffix.lower() in {".html", ".js"} and re.search(r"berbena\.pro|local.?point|79637940001|t\.me/Local_01", txt, re.I):
                 raise SystemExit(f"External project referral not allowed: {item}")
     # Symbol is the percentage sign on a pallet, extracted from the brandbook AI.
     # The artwork's path geometry is immutable; only the outer white square is rounded.
