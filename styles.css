@@ -246,3 +246,11 @@ section[id]{scroll-margin-top:120px}
  .lp-mini-socials{grid-template-columns:repeat(2,44px)}
  .lp-mini-cta{width:100%}
 }
+
+/* Compact customer contact shortcuts. Keep the existing sticky header unchanged. */
+.quick-contacts{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding-top:6px;padding-bottom:6px}
+.quick-contact{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;border:1px solid #D9E2EA;border-radius:10px;background:#fff;color:#254A74;text-decoration:none;font-size:12px;font-weight:800;line-height:1}
+.quick-contact svg{width:21px;height:21px}
+.quick-contact:hover{background:#edf4fa}.quick-contact:focus-visible{outline:3px solid #DD463C;outline-offset:2px}
+.quick-contact--wa{color:#176B36}.quick-contact--tg{color:#16699B}.quick-contact--vk{color:#1762A8}.quick-contact--max{color:#4B48AA}
+@media(max-width:850px){.quick-contacts{justify-content:center}}
