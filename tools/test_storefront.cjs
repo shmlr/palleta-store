@@ -34,6 +34,8 @@ try{
    const club=page.locator('#advantages .club-card-instructions');
    assert(await club.isVisible(),'club card instructions visible');
    assert.equal(await club.locator('ol li').count(),3,'three informational enrollment steps');
+   assert((await club.innerText()).includes('Махачкала, пр. Петра 1, 49'),'owner-confirmed address in club card instructions');
+   assert((await page.locator('#contacts').innerText()).includes('Махачкала, пр. Петра 1, 49'),'owner-confirmed address in store contacts');
    assert((await club.innerText()).includes('первая покупка с картой подтверждает участие в клубе'));
    assert((await club.innerText()).includes('Согласие на рекламные сообщения оформляется отдельно'));
    assert.equal(await club.locator('form, input').count(),0,'no personal-data collection form');
