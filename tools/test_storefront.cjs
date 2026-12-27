@@ -31,6 +31,12 @@ try{
   assert.equal(await page.locator('.panel-cta').getAttribute('href'),'menu/start.html');
   const menu=await page.request.get('http://127.0.0.1:8877/menu/start.html');assert(menu.ok(),'connected menu');
   assert.equal(await page.locator('.hero-benefits>div').count(),5);
+   const club=page.locator('#advantages .club-card-instructions');
+   assert(await club.isVisible(),'club card instructions visible');
+   assert.equal(await club.locator('ol li').count(),3,'three informational enrollment steps');
+   assert((await club.innerText()).includes('первая покупка с картой подтверждает участие в клубе'));
+   assert((await club.innerText()).includes('Согласие на рекламные сообщения оформляется отдельно'));
+   assert.equal(await club.locator('form, input').count(),0,'no personal-data collection form');
   const contacts=page.locator('#contacts');
   assert.equal(await contacts.locator('.contact-link').count(),3,'store socials have 3 links');
    assert.equal(await page.locator('#other-projects, a[href*="berbena.pro"], a[href*="79637940001"], a[href*="Local_01"]').count(),0,'no external promotion');
